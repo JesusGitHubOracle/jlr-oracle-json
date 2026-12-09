@@ -8,10 +8,12 @@ The user will be created with a password of DB23ee###12345. You can change this 
 
 DROP USER IF EXISTS json_orders CASCADE;
 CREATE USER json_orders IDENTIFIED BY DB23ee###12345;
-GRANT CONNECT, RESOURCE, SODA_APP, DB_DEVELOPER_ROLE TO json_orders;
+GRANT CONNECT, RESOURCE,  DB_DEVELOPER_ROLE TO json_orders;
+ALTER USER json_orders QUOTA UNLIMITED ON DATA;
 GRANT EXECUTE ON DBMS_CLOUD TO json_orders;
+GRANT READ, WRITE ON DIRECTORY DATA_PUMP_DIR TO json_orders;
 
---   Enable ORDS (Optional)
+--   Enable ORDS
 BEGIN
   ords_admin.enable_schema(
     p_enabled             => TRUE,
@@ -31,15 +33,18 @@ DROP TABLE IF EXISTS purchaseorders CASCADE CONSTRAINTS;
 DROP TABLE IF EXISTS j_purchaseorders CASCADE CONSTRAINTS;
 
 -- Creating an external table to load the JSON documents from the PurchaseOrders.dmp file in OCI Object Storage. The external table will be used to create the JSON collection table.
+
 BEGIN
   DBMS_CLOUD.CREATE_EXTERNAL_TABLE(
     table_name      => 'purchaseorders_ext',
     credential_name => NULL,  -- use NULL for a PAR URL
     format          => JSON_OBJECT('type' VALUE 'jsondoc'),
-    file_uri_list   => 'https://objectstorage.eu-frankfurt-1.oraclecloud.com/p/g7i43qyTi7kpX5Zzke0mGk4O0lqj_5GMeJxH8Zay2Ajns-nlaIENoj8a3ixGiNUq/n/fro8fl9kuqli/b/bucket-for-ajd-data/o/PurchaseOrders.dmp'
+    file_uri_list   => '
+https://fr4agxntfr3f.objectstorage.eu-frankfurt-1.oci.customer-oci.com/p/YYhnD9He-aRHvYsiP_KYC7xfmOUuRDqyTPPXbh4O_vzbYsA-FWHEaHTjKcY99Kx7/n/fr4agxntfr3f/b/jrb-datasets/o/PurchaseOrders.dmp'
   );
 END;
 /
+
 
 SELECT count(*) from purchaseorders_ext;
 /* 10,000*/
